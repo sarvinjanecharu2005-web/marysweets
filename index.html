@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Anusweets</title>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<style>
+body { font-family: Arial; text-align:center; }
+.item { border:1px solid #ccc; padding:10px; margin:10px; }
+</style>
+
+<script>
+let cart = {};
+
+function add(item, price){
+    if(!cart[item]) cart[item] = {price:price, qty:0};
+    cart[item].qty++;
+    update();
+}
+
+function remove(item){
+    if(cart[item] && cart[item].qty>0){
+        cart[item].qty--;
+        update();
+    }
+}
+
+function update(){
+    let total=0;
+    let text="";
+    for(let i in cart){
+        if(cart[i].qty>0){
+            total += cart[i].price*cart[i].qty;
+            text += i+" x"+cart[i].qty+"<br>";
+        }
+    }
+    document.getElementById("cart").innerHTML=text;
+    document.getElementById("total").innerText=total;
+}
+
+function pay(){
+    let total = document.getElementById("total").innerText;
+    if(total==0){ alert("Add items"); return; }
+
+    let msg="Order:%0A";
+    for(let i in cart){
+        if(cart[i].qty>0){
+            msg += i+" x"+cart[i].qty+"%0A";
+        }
+    }
+    msg += "Total: ₹"+total;
+
+    var options = {
+        "key": "YOUR_KEY",
+        "amount": total*100,
+        "currency": "INR",
+        "name": "Anusweets",
+        "handler": function (){
+            window.open("https://wa.me/91XXXXXXXXXX?text="+msg);
+        }
+    };
+
+    new Razorpay(options).open();
+}
+</script>
+</head>
+
+<body>
+
+<h1>🍰 Anusweets ⚡</h1>
+
+<div class="item">
+Laddu ₹80  
+<button onclick="add('Laddu',80)">➕</button>
+<button onclick="remove('Laddu')">➖</button>
+</div>
+
+<div class="item">
+Veg Puff ₹30  
+<button onclick="add('Veg Puff',30)">➕</button>
+<button onclick="remove('Veg Puff')">➖</button>
+</div>
+
+<div class="item">
+Juice ₹60  
+<button onclick="add('Juice',60)">➕</button>
+<button onclick="remove('Juice')">➖</button>
+</div>
+
+<h2>Cart:</h2>
+<div id="cart"></div>
+
+<h2>Total: ₹<span id="total">0</span></h2>
+
+<button onclick="pay()">💳 Pay & Order</button>
+
+</body>
+</html>
